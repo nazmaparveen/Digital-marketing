@@ -1,7 +1,8 @@
 // const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 // const API_BASE_URL = "http://209.105.242.30:7777";
 // const API_BASE_URL = "http://127.0.0.1:8000";
-const API_BASE_URL = "https://dynamic-porfolioapi-2.onrender.com";
+// const API_BASE_URL = "https://dynamic-porfolioapi-2.onrender.com";
+const API_BASE_URL = "http://localhost:4000";
 
 // this is using for json formate
 
@@ -46,23 +47,13 @@ export const apiClients = async <T = any,>(
     });
 
     if (!response.ok) {
-      // Parse error body as JSON
       const errorBody = await response.json();
+      console.log("API Error:", errorBody);
 
-      console.log("errorBody: ", errorBody);
-
-      // Check if errorBody has a 'message' property
-      if (
-        typeof errorBody === "object" &&
-        errorBody !== null &&
-        "detail" in errorBody &&
-        typeof errorBody.detail === "string"
-      ) {
-        throw new Error(errorBody.detail);
-      }
-
-      // Fallback if 'message' is not available
-      throw new Error("Something went wrong");
+      const error = new Error(errorBody.message || "An error occurred");
+      (error as any).status = response.status;
+      (error as any).errorDetails = errorBody;
+      throw error;
     }
 
     return response.json() as Promise<T>;
